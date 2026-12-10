@@ -83,3 +83,22 @@ and commands against a MongoDB database directly within their IPython environmen
 or Colab. The extension leverages the power of the `mongosh` CLI to provide a simple
 and familiar MongoDB Shell experience, allowing for data exploration, manipulation,
 and administration tasks.
+
+Colab setup helpers (``colab_setup``)
+-------------------------------------
+
+Two functions for course notebooks:
+
+.. code-block:: python
+
+    from classroom_extensions.colab_setup import ensure_node, show_page
+
+    ensure_node(22, 13)
+    show_page("/index.html", port=3000, height=360)
+
+- ``ensure_node(min_major=22, min_minor=13)`` checks ``node --version`` and installs
+  Node.js ``min_major`` from NodeSource only if the installed version is missing or
+  older. It uses the same steps as ``%install_nodejs``.
+- ``show_page(url_path="/", port=3000, height=450)`` shows a page served by the VM
+  in an iframe on Google Colab (``google.colab.output.serve_kernel_port_as_iframe``),
+  and prints its local URL elsewhere.

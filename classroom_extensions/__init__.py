@@ -4,7 +4,7 @@
     Set of IPython extensions used for teaching at ETS Montreal.
 """
 
-__version__ = '0.0.20'
+__version__ = '0.0.21'
 
 __all__ = [
     "mariadb",
@@ -14,4 +14,5 @@ __all__ = [
     "mongodb",
     "mongodb_install",
     "node_install",
+    "colab_setup",
 ]

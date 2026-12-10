@@ -11,7 +11,12 @@ from argparse import ArgumentParser
 from IPython.core.magic import magics_class, line_magic, Magics
 from .util import exec_cmd, get_os_release, is_colab
 
-__all__ = ["load_ipython_extension", "unload_ipython_extension", "NodeInstaller"]
+__all__ = [
+    "load_ipython_extension",
+    "unload_ipython_extension",
+    "NodeInstaller",
+    "install_from_nodesource",
+]
 
 _NODE_MAJOR = 20  # By default install version 20 (Active LTS)
 
@@ -66,30 +71,45 @@ class NodeInstaller(Magics):
             )
 
         args = self._arg_parser.parse_args(line.split() if line else "")
-        print("Running apt update...")
-        exec_cmd("apt update -y")
+        install_from_nodesource(args.version)
 
-        print("Installing dependencies...")
-        exec_cmd("apt-get install -y ca-certificates curl gnupg dialog apt-utils")
 
-        print("Installing keyring...")
-        exec_cmd("mkdir -p /etc/apt/keyrings")
-        exec_cmd(
-            "curl -fsSL https://deb.nodesource.com/gpgkey/nodesource-repo.gpg.key "
-            "| sudo gpg --dearmor -o /etc/apt/keyrings/nodesource.gpg"
-        )
+def install_from_nodesource(version: int = _NODE_MAJOR) -> None:
+    """
+    Install Node.js from NodeSource (apt repository, nodistro).
 
-        print("Adding apt source...")
-        exec_cmd(
-            f'echo "deb [signed-by=/etc/apt/keyrings/nodesource.gpg] '
-            f'https://deb.nodesource.com/node_{args.version}.x nodistro main" | '
-            f"sudo tee /etc/apt/sources.list.d/nodesource.list"
-        )
+    Shared by the ``%install_nodejs`` magic and ``colab_setup.ensure_node``.
 
-        print("Installing Node.js...")
-        exec_cmd("apt-get update -y")
-        exec_cmd("apt-get install nodejs -y")
-        print("Done.")
+    Args:
+        version: the Node.js major version to install
+
+    Returns:
+        None
+    """
+    print("Running apt update...")
+    exec_cmd("apt update -y")
+
+    print("Installing dependencies...")
+    exec_cmd("apt-get install -y ca-certificates curl gnupg dialog apt-utils")
+
+    print("Installing keyring...")
+    exec_cmd("mkdir -p /etc/apt/keyrings")
+    exec_cmd(
+        "curl -fsSL https://deb.nodesource.com/gpgkey/nodesource-repo.gpg.key "
+        "| sudo gpg --dearmor --yes -o /etc/apt/keyrings/nodesource.gpg"
+    )
+
+    print("Adding apt source...")
+    exec_cmd(
+        f'echo "deb [signed-by=/etc/apt/keyrings/nodesource.gpg] '
+        f'https://deb.nodesource.com/node_{version}.x nodistro main" | '
+        f"sudo tee /etc/apt/sources.list.d/nodesource.list"
+    )
+
+    print("Installing Node.js...")
+    exec_cmd("apt-get update -y")
+    exec_cmd("apt-get install nodejs -y")
+    print("Done.")
 
 
 def load_ipython_extension(ipython):
