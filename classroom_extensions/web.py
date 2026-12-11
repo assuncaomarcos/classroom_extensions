@@ -238,6 +238,7 @@ class NodeProcessManager:
         if port:
             self.kill_daemon(port)  # Kill any Node process using the port
             server_env["NODE_PORT"] = str(port)
+            server_env["PORT"] = str(port)
             is_daemon = True
             start_new_session = True
 
