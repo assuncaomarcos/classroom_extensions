@@ -27,6 +27,9 @@ __all__ = [
 
 _DEFAULT_TIMEOUT = 600  # seconds allowed for one cell
 _CONTINUATION_PROMPT = "... "
+# Continuation prompts printed by the REPL, depending on the Node.js version
+# bundled with mongosh: "... " in older versions, "| " in newer ones
+_CONTINUATION_PROMPTS = ("... ", "| ")
 _OPENERS = "([{"
 _CLOSERS = ")]}"
 
@@ -342,11 +345,19 @@ def _clean_output(text: str) -> str:
 
 
 def _strip_continuation_prompts(segment: str, count: int) -> str:
+    """
+    Removes the continuation prompts printed while mongosh read the lines
+    of a multi-line entry. The echo always uses "... ", whichever prompt
+    the REPL printed, so that all cells look the same.
+    """
     for _ in range(count):
-        if segment.startswith(_CONTINUATION_PROMPT):
-            segment = segment[len(_CONTINUATION_PROMPT) :]
-        elif segment.startswith(_CONTINUATION_PROMPT.rstrip()):
-            segment = segment[len(_CONTINUATION_PROMPT.rstrip()) :]
+        for prompt in _CONTINUATION_PROMPTS:
+            if segment.startswith(prompt):
+                segment = segment[len(prompt) :]
+                break
+            if segment.startswith(prompt.rstrip()):
+                segment = segment[len(prompt.rstrip()) :]
+                break
     return segment
 
 

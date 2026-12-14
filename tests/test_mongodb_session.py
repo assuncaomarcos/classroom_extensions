@@ -12,7 +12,7 @@ from unittest.mock import patch
 from IPython.core.getipython import get_ipython
 from IPython.testing.globalipapp import start_ipython
 
-from classroom_extensions.mongodb import split_entries, run_mongosh
+from classroom_extensions.mongodb import split_entries, run_mongosh, _render_entry
 
 # A real mongosh is needed for the end-to-end tests. They run mongosh with
 # --nodb, so no MongoDB server is required. Set MONGOSH to its path, or have
@@ -84,6 +84,36 @@ class TestSplitEntries(unittest.TestCase):
         """Spread is not a chained call"""
         cell = "Math.max(\n  ...[1, 2]\n)"
         self.assertEqual(sends(cell), [["Math.max(", "  ...[1, 2]", ")"]])
+
+
+class TestContinuationPrompts(unittest.TestCase):
+    """Both continuation prompts of the Node.js REPL are removed"""
+
+    CELL = "db.trips.aggregate([\n  { $limit: 1 }\n]).forEach(printjson)"
+
+    def render(self, segment):
+        """Renders the single entry of CELL with the given raw output"""
+        return _render_entry(split_entries(self.CELL)[0], "mtlvelo", segment, True)
+
+    def test_dots_prompt(self):
+        """Older Node.js versions print ... on continuation lines"""
+        self.assertEqual(
+            self.render("... ... { _id: 1 }\n"),
+            "mtlvelo> db.trips.aggregate([\n"
+            "...   { $limit: 1 }\n"
+            "... ]).forEach(printjson)\n"
+            "{ _id: 1 }",
+        )
+
+    def test_bar_prompt(self):
+        """Newer Node.js versions print | on continuation lines; the echo keeps ..."""
+        self.assertEqual(
+            self.render("| | { _id: 1 }\n"),
+            "mtlvelo> db.trips.aggregate([\n"
+            "...   { $limit: 1 }\n"
+            "... ]).forEach(printjson)\n"
+            "{ _id: 1 }",
+        )
 
 
 @unittest.skipUnless(MONGOSH, "mongosh not available")
