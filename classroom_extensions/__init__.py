@@ -10,7 +10,7 @@ __all__ = [
     "mariadb",
     "mariadb_install",
     "web",
-    "plantuml",s
+    "plantuml",
     "mongodb",
     "mongodb_install",
     "node_install",
